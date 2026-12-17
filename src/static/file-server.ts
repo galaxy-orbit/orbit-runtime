@@ -107,7 +107,7 @@ export class BunFileServer {
       : [this.options.index];
 
     for (const suffix of ['', ...indices.map(i => '/' + i)]) {
-      const relativePath = pathname + suffix.replace(/^\/+/, '');
+      const relativePath = pathname + suffix;
       const filePath = join(this.root, relativePath);
       
       const resolvedPath = resolve(filePath);
@@ -199,16 +199,35 @@ export class BunFileServer {
     range: string,
     headers: Headers
   ): Response {
-    const match = range.match(/bytes=(\d*)-(\d*)/);
-    if (!match) {
+    const match = range.match(/^bytes=(\d*)-(\d*)$/);
+    if (!match || (match[1] === '' && match[2] === '')) {
       return new Response('Invalid Range', { status: 416 });
     }
 
     const size = stat.size;
-    let start = match[1] ? parseInt(match[1], 10) : 0;
-    let end = match[2] ? parseInt(match[2], 10) : size - 1;
+    let start: number;
+    let end: number;
 
-    if (start >= size || end >= size || start > end) {
+    if (match[1] === '') {
+      // Suffix range (e.g. bytes=-3): last N bytes.
+      const suffixLength = parseInt(match[2], 10);
+      if (!Number.isFinite(suffixLength) || suffixLength <= 0 || size === 0) {
+        headers.set('Content-Range', `bytes */${size}`);
+        return new Response('Range Not Satisfiable', { status: 416, headers });
+      }
+      start = Math.max(0, size - suffixLength);
+      end = size - 1;
+    } else {
+      start = parseInt(match[1], 10);
+      const requestedEnd = match[2] ? parseInt(match[2], 10) : size - 1;
+      end = Math.min(requestedEnd, size - 1);
+      if (Number.isNaN(start) || Number.isNaN(end) || start >= size || start > end) {
+        headers.set('Content-Range', `bytes */${size}`);
+        return new Response('Range Not Satisfiable', { status: 416, headers });
+      }
+    }
+
+    if (size === 0 || start >= size || start > end) {
       headers.set('Content-Range', `bytes */${size}`);
       return new Response('Range Not Satisfiable', { status: 416, headers });
     }
