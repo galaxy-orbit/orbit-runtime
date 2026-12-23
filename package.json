@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-runtime",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Bun-specific runtime optimizations for Orbit",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,7 +20,7 @@
     "changeset": "changeset"
   },
   "dependencies": {
-    "@galaxy-stack/orbit-core": "^0.3.0"
+    "@galaxy-stack/orbit-core": "^0.4.0"
   },
   "peerDependencies": {
     "bun": ">=1.0.0"
@@ -34,6 +34,7 @@
     "orbit"
   ],
   "author": "Orbit Team",
+  "sideEffects": false,
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -54,6 +55,7 @@
   "devDependencies": {
     "reflect-metadata": "^0.2.2",
     "@changesets/cli": "^2.27.0",
+    "bun": ">=1.0.0",
     "@types/bun": "latest",
     "@types/node": "^22.0.0"
   }
